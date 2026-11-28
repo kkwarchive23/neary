@@ -26,6 +26,8 @@
   .btn-download { height: 58px; padding: 0 32px; gap: 14px; font-family: inherit; font-size: 17px; border: 0; cursor: pointer; }
   .btn-download:active { transform: translateY(0) scale(.97); }
   .btn-download svg { width: 22px; height: 22px; }
+  .nav .btn-download { gap: 8px; }
+  .nav .btn-download svg { width: 18px; height: 18px; }
   .btn-download .arrow { transition: transform .2s ease; }
   .btn-download:hover .arrow, .btn-download:focus-visible .arrow { animation: drop .9s ease-in-out infinite; }
   @keyframes drop { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(2.5px); } }
@@ -53,7 +55,7 @@
 
   /* ---------- 01 About ---------- */
   .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: start; }
-  .about-title { font-size: clamp(32px, 4.2vw, 48px); font-weight: 700; margin-top: 18px; }
+  .about-title { font-size: clamp(32px, 4.2vw, 48px); font-weight: 700; margin-top: 24px; }
   .about-title em, .about-body em { font-style: normal; color: var(--blue); }
   .about-body p + p { margin-top: 18px; }
   .about-body p { color: var(--ink-2); }
@@ -69,13 +71,14 @@
   .mv { background: var(--surface); }
   .mv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; }
   .mv-card { background: var(--bg); border-radius: var(--radius-lg); padding: clamp(32px, 4vw, 52px); display: flex; flex-direction: column; }
-  .mv-card .label { font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
+  .mv-card .label { font-size: 15px; font-weight: 700; letter-spacing: 0; color: var(--blue); }
   .mv-card h3 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; margin-top: 20px; }
   .mv-card p { margin-top: auto; padding-top: 32px; font-size: 17px; line-height: 1.8; color: var(--ink-2); }
 
   /* ---------- 03 Service ---------- */
-  .svc-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
-  .svc-head .lead { max-width: 26em; }
+  /* same columns, gap and inner padding as .svc, so the lead lines up with the copy below */
+  .svc-head { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(24px, 4vw, 56px); align-items: end; }
+  .svc-head .lead { padding-left: clamp(0px, 3vw, 40px); }
   .svc-list { margin-top: 64px; display: grid; gap: clamp(56px, 7vw, 96px); }
   .svc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
   .svc:nth-child(even) .svc-img { order: 2; }
@@ -125,7 +128,8 @@
     .stage .circle { left: 6%; top: 14%; width: 124%; }
     .about-grid, .mv-grid, .svc, .cta-box { grid-template-columns: 1fr; }
     .about-grid { gap: 32px; }
-    .svc-body { padding: 0; }
+    .svc-head { grid-template-columns: 1fr; }
+    .svc-head .lead, .svc-body { padding: 0; }
     .svc:nth-child(even) .svc-img { order: 0; }
     .values-grid { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
   }
@@ -158,7 +162,9 @@
       <a href="#values">핵심 가치</a>
       <a href="guide.html">이용 가이드</a>
     </nav>
-    <a href="guide.html" class="btn btn-primary">시뮬레이션 시작하기</a>
+    <button type="button" class="btn btn-primary btn-download">Neary 다운로드
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="arrow" d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg>
+    </button>
   </div>
 </header>
 
@@ -167,7 +173,7 @@
   <section class="hero">
     <div class="hero-screen">
       <div class="wrap hero-copy">
-        <span class="tag bubble reveal">관계 경험 시뮬레이션</span>
+        <span class="tag bubble reveal">VR 관계 경험 시뮬레이션</span>
         <h1 class="reveal d1">외로움에서<br>시작하는<strong>나에게 맞는 관계</strong></h1>
         <p class="lead reveal d2">어떤 관계에서 편안한지, 아직 잘 모르겠다면 괜찮아요. Neary의 가상공간에서 사람들과 함께해 보며 나에게 맞는 제2공동체를 발견해&nbsp;보세요.</p>
         <div class="hero-cta reveal d3">
@@ -242,7 +248,7 @@
       <div class="mv-grid">
         <article class="mv-card mission reveal">
           <span class="label">Mission</span>
-          <h3>누구나 자신에게 맞는 관계를<br>부담 없이 탐색하고,<br>현실의 연결로 이어가도록</h3>
+          <h3>누구나 자신에게 맞는 관계를 찾고,<br>현실의 연결로 이어가도록</h3>
           <p>Neary의 서비스를 통해 관계 탐색의 부담을 낮추고 자연스러운 만남과 지속적인 교류를&nbsp;촉진합니다.</p>
         </article>
         <article class="mv-card vision reveal d1">
