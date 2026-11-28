@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neary 이용 가이드</title>
+<title>Neary</title>
 <meta name="description" content="Neary 서비스 소개와 시뮬레이션 공간 지도, 모두를 위한 약속을 안내합니다.">
 <link rel="icon" type="image/png" href="images/favicon-mascot.png">
 <link rel="stylesheet" href="style.css">
@@ -62,10 +62,10 @@
   .map-sec { background: var(--surface); }
   .map-lead { margin-top: 18px; }
   .pos-narrow { display: none; }
-  .map-layout { margin-top: 48px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; scroll-margin-top: 96px; }
-  .map-box { background: var(--bg); border-radius: var(--radius-lg); padding: 12px; display: flex; flex-direction: column; justify-content: center; }
-  .map-stage { position: relative; border-radius: var(--radius); overflow: hidden; }
-  .map-stage img { width: 100%; height: auto; }
+  .map-layout { margin-top: 48px; display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 24px; scroll-margin-top: 96px; }
+  .map-box { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .map-stage { position: relative; }
+  .map-stage img { width: 100%; height: auto; filter: drop-shadow(0 22px 24px rgba(0, 30, 100, .2)); }
   .map-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .shade { opacity: 0; transition: opacity .35s; pointer-events: none; }
   .shade.active { opacity: 1; }
@@ -73,16 +73,16 @@
   .shade .line { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
   .hit { fill: transparent; cursor: pointer; }
 
-  .zones { display: grid; grid-auto-rows: 1fr; gap: 8px; }
+  .zones { display: grid; align-content: center; gap: 12px; }
   .zcard {
     text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%;
-    display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; align-items: center; align-content: center;
-    background: var(--bg); border: 2px solid transparent; border-radius: var(--radius); padding: 14px 16px;
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center;
+    background: var(--bg); border: 2px solid transparent; border-radius: var(--radius); padding: 20px 18px;
     transition: border-color .2s, background .2s, transform .2s;
   }
   .zcard:hover { transform: translateX(3px); }
   .zcard.active { background: var(--surface); border-color: var(--blue); box-shadow: var(--shadow); }
-  .glyph { width: 52px; height: auto; }
+  .glyph { width: 44px; height: auto; }
   .glyph ellipse { fill: #D5DBE5; stroke: #fff; stroke-width: 1.5; transition: fill .2s; }
   .glyph.plaza .r1, .glyph.cross .r2, .glyph.room .r3 { fill: var(--blue); }
   .glyph.plot .r1, .glyph.plot .r3 { fill: var(--blue); }
@@ -93,11 +93,13 @@
   .zcard .info { display: flex; flex-direction: column; }
   .zcard h3 { font-size: 17px; font-weight: 700; }
   .zcard .en { display: none; font-size: 13px; color: var(--ink-3); font-weight: 600; margin-left: auto; }
-  .zcard p { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; line-height: 1.6; }
-  .zcard.plot { margin-top: 12px; background: var(--blue-mist); border-color: var(--blue-soft); }
+  .zcard p { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; line-height: 1.65; }
+  .zcard.plot { margin-top: 6px; background: var(--blue-mist); border-color: var(--blue-soft); }
   .zcard.plot.active { background: var(--blue); border-color: var(--blue); color: #fff; }
   .zcard.plot.active p, .zcard.plot.active .en { color: rgba(255, 255, 255, .86); }
-  .zcard .where { align-self: flex-start; margin-bottom: 8px; font-size: 12px; font-weight: 700; line-height: 1; padding: 6px 9px; border-radius: 4px; background: var(--blue); color: #fff; }
+  .zcard.plot .info { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+  .zcard.plot p { order: 1; flex-basis: 100%; }
+  .zcard .where { font-size: 11px; font-weight: 700; line-height: 1; padding: 5px 7px; border-radius: 4px; background: var(--blue); color: #fff; }
   .zcard.plot.active .where { background: #fff; color: var(--blue); }
 
   .plot-pops { position: absolute; inset: 0; pointer-events: none; }
@@ -119,7 +121,7 @@
   .rule .ic { width: 160px; height: 160px; object-fit: contain; transition: translate .25s ease, scale .25s ease; }
   .rule:hover .ic { translate: 0 -8px; scale: 1.08; }
   .rule h3 { font-size: 21px; font-weight: 700; margin-top: 22px; }
-  .rule p { font-size: 15px; color: var(--ink-2); margin-top: 12px; line-height: 1.75; }
+  .rule p { font-size: clamp(13px, 1.28vw, 15px); color: var(--ink-2); margin-top: 12px; line-height: 1.75; }
 
   .warn { margin-top: 24px; background: var(--ink); color: #fff; border-radius: var(--radius-lg); padding: clamp(32px, 4.5vw, 56px); display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; }
   .warn .tag { background: var(--orange); }
@@ -127,8 +129,9 @@
   .warn h3 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; margin-top: 18px; }
   .warn > div > p { color: #B6BCC7; margin-top: 14px; font-size: 15px; }
   .warn .note { font-size: 13px; color: #7A818D; margin-top: 24px; }
-  .flow { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 1.6vw, 20px); flex-wrap: wrap; }
-  .pcard { width: clamp(78px, 9vw, 104px); aspect-ratio: 2 / 3; border-radius: var(--radius-sm); position: relative; display: grid; place-items: end center; padding-bottom: 10px; box-shadow: 0 16px 30px -10px rgba(0, 0, 0, .5); }
+  .warn-flow { --cw: clamp(78px, 9vw, 104px); display: grid; grid-template-columns: repeat(7, auto); justify-content: center; align-items: center; column-gap: clamp(8px, 1.6vw, 20px); }
+  .flow, .flow-legend { display: contents; }
+  .pcard { width: var(--cw); aspect-ratio: 2 / 3; border-radius: var(--radius-sm); position: relative; display: grid; place-items: end center; padding-bottom: 10px; box-shadow: 0 16px 30px -10px rgba(0, 0, 0, .5); }
   .pcard span { font-size: 12px; font-weight: 700; color: rgba(0, 0, 0, .55); }
   .pcard.y { background: linear-gradient(160deg, #FFE066, #F5C518); transform: rotate(-6deg); }
   .pcard.r { background: linear-gradient(160deg, #FF6B5E, #E0322A); transform: rotate(5deg); }
@@ -137,13 +140,23 @@
   .stack .pcard + .pcard { position: absolute; inset: 0; transform: rotate(4deg) translate(10px, -6px); }
   .flow .arrow { color: #5A616D; font-size: 22px; font-weight: 700; }
   .flow .out { font-size: clamp(18px, 2vw, 22px); font-weight: 700; color: #fff; }
-  .flow-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
-  .flow-legend div { font-size: 14px; line-height: 1.6; color: #D3D7DE; }
-  .flow-legend div + div { border-left: 1px solid #2C313A; padding-left: 24px; }
+  /* width:0 + min-width keeps the text from stretching the card columns */
+  .flow-legend div { grid-row: 2; align-self: start; width: 0; min-width: 100%; margin-top: 32px; font-size: 14px; line-height: 1.6; color: #D3D7DE; white-space: nowrap; }
+  /* optical alignment for the tilted cards: the yellow one leans so its lower corner (next to the text) sits further right,
+     the red one's lower corner sticks out to the left */
+  .flow-legend div:first-child { grid-column: 1 / 5; translate: calc(var(--cw) * .035) 0; }
+  .flow-legend div:last-child { grid-column: 5 / -1; translate: calc(var(--cw) * -.064) 0; }
   .flow-legend b { display: block; font-size: 15px; margin-bottom: 4px; }
   .flow-legend .yb { color: #FFE066; } .flow-legend .rb { color: #FF8A7F; }
 
+  @media (min-width: 961px) and (max-width: 1140px) {
+    .warn { grid-template-columns: 1fr 1.5fr; gap: 28px; padding: 32px; }
+    .flow-legend div { font-size: 13px; }
+    .rule { padding-inline: 14px; }
+  }
   @media (max-width: 960px) {
+    .rule p { font-size: 15px; }
+    .br-card { display: none; }
     .guide-nav .nav-inner { grid-template-columns: 1fr auto; grid-template-rows: 64px 46px; height: auto; row-gap: 0; }
     .guide-tabs { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 16px; border-top: 1px solid rgba(255, 255, 255, .18); }
     .page-head .wrap { flex-direction: column; gap: 0; }
@@ -165,21 +178,21 @@
   @media (max-width: 560px) {
     .guide-tabs a { font-size: 14px; }
     .head-chars img { height: 190px; }
-    .flow { flex-wrap: nowrap; gap: 6px; }
-    .pcard { width: 12vw; padding-bottom: 6px; }
+    .warn-flow { --cw: 12vw; column-gap: 6px; }
+    .pcard { padding-bottom: 6px; }
     .stack { margin-right: 8px; }
     .pcard span { font-size: 9px; }
     .flow .arrow { font-size: 14px; }
     .flow .out { font-size: 15px; white-space: nowrap; }
-    .flow-legend { grid-template-columns: 1fr; gap: 16px; }
-    .flow-legend div + div { border-left: 0; border-top: 1px solid #2C313A; padding: 16px 0 0; }
+    /* too narrow to sit side by side: stack both under the first card */
+    .flow-legend div:first-child, .flow-legend div:last-child { grid-column: 1 / -1; translate: calc(var(--cw) * .035) 0; }
+    .flow-legend div:last-child { grid-row: 3; margin-top: 16px; }
     .zcard .en { display: none; }
     .zones { grid-template-columns: 1fr; }
-    .zcard:not(.plot) { grid-template-columns: 52px minmax(0, 1fr); align-content: center; gap: 14px; }
+    .zcard:not(.plot) { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; }
     .plot-pops .tag { font-size: 11px; padding: 6px 8px; }
     .plot-pops .tag:nth-child(2) { margin-left: -5%; }
     .plot-flow { font-size: 12.5px; }
-    .map-box { padding: 6px; }
   }
 </style>
 </head>
@@ -268,40 +281,41 @@
             <svg class="glyph plaza" viewBox="0 0 48 36" aria-hidden="true"><ellipse class="r1" cx="24" cy="18" rx="23" ry="17"/><ellipse class="r2" cx="24" cy="18" rx="16" ry="11.5"/><ellipse class="r3" cx="24" cy="18" rx="8.5" ry="6"/></svg>
             <div class="info">
               <div class="top"><h3>광장</h3><span class="en">Plaza</span></div>
-              <p>자유롭게 돌아다니고, 원하는 사람과 대화해 보세요. 광장을 돌아다니면서 사람들의 활동을 볼 수&nbsp;있습니다.</p>
+              <p>자유롭게 돌아다니며 대화하고,<br class="br-card"> 사람들의 활동을 구경해&nbsp;보세요.</p>
             </div>
           </button>
           <button class="zcard" data-zone="cross" type="button" aria-pressed="false">
             <svg class="glyph cross" viewBox="0 0 48 36" aria-hidden="true"><ellipse class="r1" cx="24" cy="18" rx="23" ry="17"/><ellipse class="r2" cx="24" cy="18" rx="16" ry="11.5"/><ellipse class="r3" cx="24" cy="18" rx="8.5" ry="6"/></svg>
             <div class="info">
               <div class="top"><h3>교차로</h3><span class="en">Crossroad</span></div>
-              <p>원형 계단에서 각자 편안한 시간을 보내다가 합석할 수 있는&nbsp;곳이에요.</p>
+              <p>원형 계단에서 각자 편안한 시간을<br class="br-card"> 보내다가 합석할 수 있는&nbsp;곳이에요.</p>
             </div>
           </button>
           <button class="zcard" data-zone="room" type="button" aria-pressed="false">
             <svg class="glyph room" viewBox="0 0 48 36" aria-hidden="true"><ellipse class="r1" cx="24" cy="18" rx="23" ry="17"/><ellipse class="r2" cx="24" cy="18" rx="16" ry="11.5"/><ellipse class="r3" cx="24" cy="18" rx="8.5" ry="6"/></svg>
             <div class="info">
               <div class="top"><h3>관계의 방</h3><span class="en">Rooms</span></div>
-              <p>원하는 콘텐츠, 원하는 사람들과 모임을&nbsp;가져보세요.</p>
+              <p>원하는 콘텐츠, 원하는 사람들과<br class="br-card"> 모임을&nbsp;가져보세요.</p>
             </div>
           </button>
           <button class="zcard plot" data-zone="plot" type="button" aria-pressed="false">
             <svg class="glyph plot" viewBox="0 0 48 36" aria-hidden="true"><ellipse class="r1" cx="24" cy="18" rx="23" ry="17"/><ellipse class="r2" cx="24" cy="18" rx="16" ry="11.5"/><ellipse class="r3" cx="24" cy="18" rx="8.5" ry="6"/></svg>
             <div class="info">
-              <span class="where">세 공간 어디서나</span>
               <div class="top"><h3>작당모의</h3><span class="en">Meet-up</span></div>
-              <p>광장, 교차로, 관계의 방에서 마음이 맞는 사람에게 실제 만남을 제안해&nbsp;보세요.</p>
+              <span class="where">세 공간 어디서나</span>
+              <p>어디서든 마음이 맞는 사람에게<br class="br-card"> 실제 만남을 제안해&nbsp;보세요.</p>
             </div>
           </button>
         </div>
         <div class="map-box reveal d1">
           <div class="map-stage">
-          <img src="images/neary-map.jpg" width="1672" height="941" alt="Neary 공간 전경. 가장 바깥의 파란 바닥이 광장, 그 안쪽의 회색 원형 계단이 교차로, 가운데 사람들이 모여 앉는 공간이 관계의 방">
-          <svg viewBox="0 0 2000 1126" preserveAspectRatio="none" aria-hidden="true">
-            <g class="shade" data-zone="plaza"><path class="dim" fill-rule="evenodd" d="M0,0H2000V1126H0ZM85,630C86,585 90,545 98,508C130,440 200,390 292,345C420,282 570,240 730,217C830,203 900,197 975,196L1125,196C1250,202 1420,224 1550,256C1700,298 1830,370 1902,455C1912,510 1915,570 1915,630A915,458 0 0,1 85,630Z"/><path class="dim" d="M230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0Z"/><path class="line" d="M85,630C86,585 90,545 98,508C130,440 200,390 292,345C420,282 570,240 730,217C830,203 900,197 975,196L1125,196C1250,202 1420,224 1550,256C1700,298 1830,370 1902,455C1912,510 1915,570 1915,630A915,458 0 0,1 85,630ZM230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0Z"/></g>
-            <g class="shade" data-zone="cross"><path class="dim" fill-rule="evenodd" d="M0,0H2000V1126H0ZM230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0Z"/><path class="dim" d="M339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/><path class="line" d="M230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0ZM339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/></g>
-            <g class="shade" data-zone="room"><path class="dim" fill-rule="evenodd" d="M0,0H2000V1126H0ZM339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/><path class="line" d="M339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/></g>
-            <g class="shade" data-zone="plot"><path class="dim" fill-rule="evenodd" d="M0,0H2000V1126H0ZM85,630C86,585 90,545 98,508C130,440 200,390 292,345C420,282 570,240 730,217C830,203 900,197 975,196L1125,196C1250,202 1420,224 1550,256C1700,298 1830,370 1902,455C1912,510 1915,570 1915,630A915,458 0 0,1 85,630Z"/><path class="line" d="M85,630C86,585 90,545 98,508C130,440 200,390 292,345C420,282 570,240 730,217C830,203 900,197 975,196L1125,196C1250,202 1420,224 1550,256C1700,298 1830,370 1902,455C1912,510 1915,570 1915,630A915,458 0 0,1 85,630ZM230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0ZM339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/></g>
+          <img src="images/neary-map-cutout.webp" width="1590" height="878" alt="Neary 공간 전경. 가장 바깥의 파란 바닥이 광장, 그 안쪽의 회색 원형 계단이 교차로, 가운데 사람들이 모여 앉는 공간이 관계의 방">
+          <svg viewBox="52.63 43.08 1901.91 1050.61" preserveAspectRatio="none" aria-hidden="true">
+            <clipPath id="map-cut"><path transform="scale(1.19617 1.19660)" d="M49,418L49,344C49.3,337.5 48.5,316.5 51.0,305.0C53.5,293.5 57.3,285.7 64.0,275.0C70.7,264.3 79.0,252.3 91.0,241.0C103.0,229.7 118.5,218.3 136.0,207.0C153.5,195.7 174.7,184.3 196.0,173.0C217.3,161.7 240.0,149.7 264.0,139.0C288.0,128.3 314.8,117.7 340.0,109.0C365.2,100.3 389.8,93.5 415.0,87.0C440.2,80.5 460.2,75.7 491.0,70.0C521.8,64.3 565.2,57.1 600.0,53.0C634.8,48.9 658.3,47.3 700.0,45.5C741.7,43.7 806.7,42.1 850.0,42.0C893.3,41.9 923.0,43.2 960.0,45.0C997.0,46.8 1034.7,49.2 1072.0,53.0C1109.3,56.8 1146.3,61.8 1184.0,68.0C1221.7,74.2 1266.5,82.5 1298.0,90.0C1329.5,97.5 1347.8,104.2 1373.0,113.0C1398.2,121.8 1426.3,132.3 1449.0,143.0C1471.7,153.7 1490.2,164.3 1509.0,177.0C1527.8,189.7 1546.7,205.2 1562.0,219.0C1577.3,232.8 1591.5,246.7 1601.0,260.0C1610.5,273.3 1614.7,286.2 1619.0,299.0C1623.3,311.8 1625.7,330.7 1627.0,337.0L1627,419L1606,419L1601,424C1602.7,428.2 1608.5,439.5 1611.0,449.0C1613.5,458.5 1615.2,475.7 1616.0,481.0L1613,541C1610.7,548.5 1605.7,571.5 1599.0,586.0C1592.3,600.5 1583.5,612.3 1573.0,628.0C1562.5,643.7 1552.0,662.2 1536.0,680.0C1520.0,697.8 1499.5,717.7 1477.0,735.0C1454.5,752.3 1426.2,769.5 1401.0,784.0C1375.8,798.5 1351.2,810.8 1326.0,822.0C1300.8,833.2 1275.2,842.7 1250.0,851.0C1224.8,859.3 1200.0,866.0 1175.0,872.0C1150.0,878.0 1135.8,881.8 1100.0,887.0C1064.2,892.2 1003.3,899.7 960.0,903.0C916.7,906.3 880.0,907.0 840.0,907.0C800.0,907.0 760.0,906.0 720.0,903.0C680.0,900.0 637.2,894.8 600.0,889.0C562.8,883.2 525.8,874.8 497.0,868.0C468.2,861.2 451.3,856.5 427.0,848.0C402.7,839.5 376.2,828.8 351.0,817.0C325.8,805.2 301.2,792.8 276.0,777.0C250.8,761.2 222.7,739.5 200.0,722.0C177.3,704.5 156.7,688.3 140.0,672.0C123.3,655.7 110.0,638.3 100.0,624.0C90.0,609.7 85.5,598.3 80.0,586.0C74.5,573.7 70.2,562.5 67.0,550.0C63.8,537.5 62.0,517.5 61.0,511.0L61,471C62.2,466.7 65.3,453.0 68.0,445.0C70.7,437.0 75.5,426.7 77.0,423.0L72,418Z"/></clipPath>
+            <g class="shade" clip-path="url(#map-cut)" data-zone="plaza"><path class="dim" fill-rule="evenodd" d="M0,0H2000V1126H0ZM85,630C86,585 90,545 98,508C130,440 200,390 292,345C420,282 570,240 730,217C830,203 900,197 975,196L1125,196C1250,202 1420,224 1550,256C1700,298 1830,370 1902,455C1912,510 1915,570 1915,630A915,458 0 0,1 85,630Z"/><path class="dim" d="M230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0Z"/><path class="line" d="M85,630C86,585 90,545 98,508C130,440 200,390 292,345C420,282 570,240 730,217C830,203 900,197 975,196L1125,196C1250,202 1420,224 1550,256C1700,298 1830,370 1902,455C1912,510 1915,570 1915,630A915,458 0 0,1 85,630ZM230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0Z"/></g>
+            <g class="shade" clip-path="url(#map-cut)" data-zone="cross"><path class="dim" fill-rule="evenodd" d="M0,0H2000V1126H0ZM230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0Z"/><path class="dim" d="M339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/><path class="line" d="M230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0ZM339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/></g>
+            <g class="shade" clip-path="url(#map-cut)" data-zone="room"><path class="dim" fill-rule="evenodd" d="M0,0H2000V1126H0ZM339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/><path class="line" d="M339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/></g>
+            <g class="shade" clip-path="url(#map-cut)" data-zone="plot"><path class="dim" fill-rule="evenodd" d="M0,0H2000V1126H0ZM85,630C86,585 90,545 98,508C130,440 200,390 292,345C420,282 570,240 730,217C830,203 900,197 975,196L1125,196C1250,202 1420,224 1550,256C1700,298 1830,370 1902,455C1912,510 1915,570 1915,630A915,458 0 0,1 85,630Z"/><path class="line" d="M85,630C86,585 90,545 98,508C130,440 200,390 292,345C420,282 570,240 730,217C830,203 900,197 975,196L1125,196C1250,202 1420,224 1550,256C1700,298 1830,370 1902,455C1912,510 1915,570 1915,630A915,458 0 0,1 85,630ZM230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0ZM339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/></g>
             <path class="hit" data-zone="plaza" d="M85,630C86,585 90,545 98,508C130,440 200,390 292,345C420,282 570,240 730,217C830,203 900,197 975,196L1125,196C1250,202 1420,224 1550,256C1700,298 1830,370 1902,455C1912,510 1915,570 1915,630A915,458 0 0,1 85,630Z"/>
             <path class="hit" data-zone="cross" d="M230,622a776,370 0 1,0 1552,0a776,370 0 1,0 -1552,0Z"/>
             <path class="hit" data-zone="room" d="M339,625a668,302 0 1,0 1336,0a668,302 0 1,0 -1336,0Z"/>
@@ -332,17 +346,17 @@
         <article class="rule reveal">
           <img class="ic" src="images/icon-rule-privacy.png" width="560" height="560" alt="하트 모양 열쇠 구멍이 있는 자물쇠">
           <h3>다른 사람의 개인정보를<br>존중해 주세요</h3>
-          <p>실명, 성별, 연락처 등 개인정보를 무리하게 요구하지 마세요. 동의 없이 다른 사람의 대화와 활동을 기록하거나 공유하지&nbsp;마세요.</p>
+          <p>실명·성별·연락처를 무리하게 묻거나<br class="br-wide"> 동의 없이 기록·공유하지&nbsp;마세요.</p>
         </article>
         <article class="rule reveal d1">
           <img class="ic" src="images/icon-rule-nopromo.png" width="560" height="560" alt="금지 표시가 붙은 확성기">
           <h3>홍보 및 영업 행위는<br>금지해요</h3>
-          <p>타인에게 상품 판매, 다단계, 종교 권유, 외부 유료 강의 홍보 등을 엄격히&nbsp;금지해요.</p>
+          <p>상품 판매, 다단계, 종교 권유,<br class="br-wide"> 외부 유료 강의 홍보는 엄격히&nbsp;금지해요.</p>
         </article>
         <article class="rule reveal d2">
           <img class="ic" src="images/icon-rule-promise.png" width="560" height="560" alt="체크 표시가 있는 달력">
           <h3>약속을 소중히<br>지켜주세요</h3>
-          <p>사전 연락 없이 지각 및 불참할 경우의 제재가&nbsp;있습니다.</p>
+          <p>사전 연락 없이 지각하거나<br class="br-wide"> 불참하는 경우에는 제재가&nbsp;있어요.</p>
         </article>
       </div>
 
@@ -354,18 +368,20 @@
           <p class="note">*신고받은 사항에 대해 운영진의 검토로 카드가 부여됩니다.</p>
         </div>
         <div>
-          <div class="flow" aria-label="옐로카드 1회, 옐로카드 2~3회 누적 시 레드카드, 레드카드는 퇴출">
+          <div class="warn-flow">
+          <div class="flow" aria-label="옐로카드 1회, 옐로카드 세 번 누적 시 레드카드, 레드카드는 퇴출">
             <div class="pcard y"><span>YELLOW</span></div>
             <span class="arrow">→</span>
-            <div class="stack"><div class="pcard y"><span>×2</span></div><div class="pcard y"><span>×3</span></div></div>
+            <div class="stack"><div class="pcard y"></div><div class="pcard y"><span>×3</span></div></div>
             <span class="arrow">→</span>
             <div class="pcard r"><span>RED</span></div>
             <span class="arrow">→</span>
             <span class="out">퇴출</span>
           </div>
           <div class="flow-legend">
-            <div><b class="yb">옐로카드</b>무단 불참, 커뮤니티 내 훼방 행위 (지각, 종교 권유, 불순 목적)</div>
-            <div><b class="rb">레드카드</b>옐로카드 2번, 3번 시 레드카드 부여 → 퇴출</div>
+            <div><b class="yb">옐로카드</b>무단 불참, 커뮤니티 내 훼방 행위<br>(지각, 종교 권유, 불순&nbsp;목적)</div>
+            <div><b class="rb">레드카드</b>옐로카드 세 번 누적 시<br>레드카드 부여 후&nbsp;퇴출</div>
+          </div>
           </div>
         </div>
       </div>
