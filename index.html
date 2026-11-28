@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neary — 나에게 맞는 관계를 발견하는 시뮬레이션</title>
+<meta name="description" content="Neary는 외로움을 매개로 자신에게 맞는 제2공동체를 발견하는 관계 경험 시뮬레이션 서비스입니다.">
+<link rel="icon" type="image/png" href="images/favicon-mascot.png">
+<link rel="stylesheet" href="style.css">
+<script src="transition.js"></script>
+<style>
+  /* ---------- Hero (frameless, full screen) ---------- */
+  .hero { padding: 0; }
+  .hero-screen {
+    position: relative; overflow: hidden; display: flex; align-items: center;
+    min-height: max(620px, calc(100vh - 72px)); min-height: max(620px, calc(100svh - 72px));
+  }
+  .hero-copy { position: relative; z-index: 3; padding: 48px 0 64px; pointer-events: none; }
+  .hero-copy > * { max-width: min(520px, 46%); }
+  .hero-copy button { pointer-events: auto; }
+  .hero-copy .tag { display: table; }
+  .hero h1 { font-size: clamp(40px, 5.8vw, 84px); font-weight: 400; color: var(--blue); margin-top: 28px; line-height: 1.18; max-width: none; }
+  .hero h1 strong { font-weight: 700; display: block; white-space: nowrap; }
+  .hero .lead { margin-top: 28px; max-width: min(460px, 42%); }
+  .hero-cta { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+  .btn-download { height: 58px; padding: 0 32px; gap: 14px; font-family: inherit; font-size: 17px; border: 0; cursor: pointer; }
+  .btn-download:active { transform: translateY(0) scale(.97); }
+  .btn-download svg { width: 22px; height: 22px; }
+  .btn-download .arrow { transition: transform .2s ease; }
+  .btn-download:hover .arrow, .btn-download:focus-visible .arrow { animation: drop .9s ease-in-out infinite; }
+  @keyframes drop { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(2.5px); } }
+
+  .stage { position: absolute; right: 0; bottom: 0; height: 100%; width: 56%; max-width: 980px; }
+  .stage > * { position: absolute; }
+  .stage .circle {
+    left: 4%; top: 17%; width: 128%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 32% 24%, #4C93FF, var(--blue) 48%, #0052D6);
+  }
+  .stage .group { left: 3%; bottom: 7%; width: 94%; z-index: 2; }
+  .group img { width: 100%; height: auto; filter: drop-shadow(0 22px 24px rgba(0, 24, 90, .26)); }
+  .group .say { position: absolute; }
+  .stage .obj { filter: drop-shadow(0 16px 16px rgba(0, 30, 100, .22)); animation: bob 5s ease-in-out infinite; z-index: 3; }
+  .obj.bubble3d { width: 15%; left: 13%; top: 17%; rotate: -10deg; }
+  .obj.calendar { width: 11%; right: 4%; top: 22%; rotate: 12deg; animation-delay: 1s; }
+  .obj.heart { width: 8%; right: 19%; top: 9%; rotate: 14deg; animation-delay: 1.8s; }
+  .group .say { z-index: 4; white-space: nowrap; font-size: 14px; padding: 12px 16px; box-shadow: var(--shadow); animation: bob 5.5s ease-in-out infinite; }
+  .say.s1 { left: 6%; top: -6%; background: var(--surface); color: var(--ink); }
+  /* tail on the right, pointing toward the character */
+  .say.s1.bubble { border-radius: 4px 4px 0 4px; }
+  .say.s1.bubble::after { left: auto; right: 0; border-left: 0; border-right: 10px solid var(--surface); }
+  .say.s2 { right: 4%; top: 3%; animation-delay: 1.4s; }
+
+
+  /* ---------- 01 About ---------- */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: start; }
+  .about-title { font-size: clamp(32px, 4.2vw, 48px); font-weight: 700; margin-top: 18px; }
+  .about-title em, .about-body em { font-style: normal; color: var(--blue); }
+  .about-body p + p { margin-top: 18px; }
+  .about-body p { color: var(--ink-2); }
+  .about-body .def { font-size: 19px; color: var(--ink); font-weight: 600; }
+  .cast { margin-top: 48px; padding-top: 56px; }
+  .cast-stage { position: relative; max-width: 960px; margin: 0 auto; }
+  .cast-stage img { width: 100%; height: auto; }
+  .cast-spot { position: absolute; top: 0; bottom: 0; width: 20%; translate: -50% 0; outline: none; }
+  .cast-spot .tag { position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -20px 0; white-space: nowrap; opacity: 0; transition: opacity .25s, bottom .25s; pointer-events: none; }
+  .cast-spot:hover .tag, .cast-spot:focus-visible .tag { opacity: 1; bottom: calc(100% + 16px); }
+
+  /* ---------- 02 Mission & Vision ---------- */
+  .mv { background: var(--surface); }
+  .mv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; }
+  .mv-card { background: var(--bg); border-radius: var(--radius-lg); padding: clamp(32px, 4vw, 52px); display: flex; flex-direction: column; }
+  .mv-card .label { font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
+  .mv-card h3 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; margin-top: 20px; }
+  .mv-card p { margin-top: auto; padding-top: 32px; font-size: 17px; line-height: 1.8; color: var(--ink-2); }
+
+  /* ---------- 03 Service ---------- */
+  .svc-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+  .svc-head .lead { max-width: 26em; }
+  .svc-list { margin-top: 64px; display: grid; gap: clamp(56px, 7vw, 96px); }
+  .svc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .svc:nth-child(even) .svc-img { order: 2; }
+  .svc-img { display: grid; place-items: center; }
+  .svc-img img { width: 100%; max-width: 560px; height: auto; }
+  .svc-body { padding: 0 clamp(0px, 3vw, 40px); display: flex; flex-direction: column; justify-content: center; }
+  .svc-body .step { font-size: 15px; font-weight: 700; color: var(--blue); letter-spacing: .04em; }
+  .svc-body h3 { font-size: clamp(26px, 2.8vw, 36px); font-weight: 700; margin-top: 12px; }
+  .svc-body p { margin-top: 18px; color: var(--ink-2); max-width: 30em; }
+  .svc-body .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; }
+  .chip { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: var(--radius-sm); background: var(--blue-soft); color: var(--blue); }
+  .chip.c { background: var(--coral-soft); color: #C2453E; }
+
+  /* ---------- 04 Values ---------- */
+  .values { background: var(--surface); }
+  .values-grid { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(32px, 4vw, 56px); }
+  .value { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  /* the staggered delay applies to the scroll reveal only; hover (translate) responds immediately */
+  .values .value.reveal { transition: opacity .8s ease var(--delay, 0s), transform .8s cubic-bezier(.2, .7, .2, 1) var(--delay, 0s); }
+  .values .value.d1 { --delay: .1s; }
+  .values .value.d2 { --delay: .2s; }
+  .value .art img { width: clamp(180px, 18vw, 224px); height: auto; aspect-ratio: 1; object-fit: contain; scale: var(--size, 1); transition: translate .25s ease, scale .25s ease; }
+  .value:hover .art img { translate: 0 -8px; scale: calc(var(--size, 1) * 1.08); }
+  .value img[src$="serendipity.png"] { --size: 1.14; } /* wide shape, enlarged to match the other icons */
+  .value h3 { font-size: 26px; font-weight: 700; margin-top: 24px; }
+  .value .en { font-size: 14px; font-weight: 600; color: var(--ink-3); letter-spacing: .02em; margin-top: 2px; }
+  .value p { margin-top: 14px; color: var(--ink-2); max-width: 17em; }
+
+  /* ---------- CTA ---------- */
+  .cta-box {
+    background: var(--blue); border-radius: var(--radius-lg); color: #fff; position: relative; overflow: hidden;
+    padding: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center;
+  }
+  .cta-box h2 { font-size: clamp(30px, 3.8vw, 46px); font-weight: 700; }
+  .cta-box p { margin-top: 18px; color: rgba(255, 255, 255, .85); }
+  .cta-box .btn-primary { background: #fff; color: var(--blue); margin-top: 36px; }
+  .cta-box .btn-primary:hover { background: var(--coral-soft); }
+  .cta-chars { display: flex; justify-content: center; align-items: flex-end; gap: 0; margin-bottom: calc(-1 * clamp(48px, 6vw, 80px)); }
+  .cta-chars img { height: clamp(150px, 17vw, 230px); width: auto; margin-inline: -6px; filter: drop-shadow(0 14px 18px rgba(0, 20, 80, .25)); }
+  .cta-chars img:nth-child(2) { height: clamp(170px, 19vw, 260px); z-index: 1; }
+
+  @media (max-width: 960px) {
+    .hero-screen { display: block; min-height: 0; }
+    .hero-copy { padding: 36px 0 0; }
+    .hero-copy > *, .hero .lead { max-width: 560px; }
+    .stage { position: relative; width: 100%; max-width: 640px; height: auto; aspect-ratio: 1 / .86; margin: 8px 0 0 auto; }
+    .stage .circle { left: 6%; top: 14%; width: 124%; }
+    .about-grid, .mv-grid, .svc, .cta-box { grid-template-columns: 1fr; }
+    .about-grid { gap: 32px; }
+    .svc-body { padding: 0; }
+    .svc:nth-child(even) .svc-img { order: 0; }
+    .values-grid { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
+  }
+  @media (max-width: 560px) {
+    .cta-box { padding: 40px 24px; }
+    .cta-box h2 { font-size: 26px; }
+    .cta-chars { margin-bottom: -40px; }
+    .cast { padding-top: 0; margin-top: 48px; }
+    .cast-spot { display: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="neary-logo" viewBox="0 0 495 135.5">
+    <path d="M50,0C33.66,0,19.13,7.88,10,20.03V.5H0v103h10v-53.5c0-22.06,17.94-40,40-40s40,17.94,40,40v53.5h10v-53.5C100,22.43,77.57,0,50,0Z"/>
+    <path d="M341,50v53h10v-53c0-22.06,17.94-40,40-40V0C363.43,0,341,22.43,341,50Z"/>
+    <path d="M318,21.57c-8.84-12.12-22.74-20.34-38.51-21.44-24.42-1.71-45.61,13.47-53.1,35.01-1.13,3.24-4.25,5.36-7.68,5.36h-6.81C206.29,16.17,183.65-1.72,157.26.13c-25.64,1.8-46.38,22.39-48.35,48.01-2.35,30.66,21.92,56.36,52.09,56.36,21.3,0,39.66-12.82,47.78-31.15,1.3-2.93,4.15-4.85,7.35-4.85h4.48c3.2,0,6.05,1.92,7.35,4.85,8.12,18.33,26.48,31.15,47.78,31.15,17.35,0,32.74-8.51,42.25-21.57v20.07h10V.5h-10v21.07ZM161,10c19.22,0,35.47,12.9,40.57,30.5h-81.15c5.1-17.6,21.36-30.5,40.57-30.5ZM317.88,55.5c-1.56,20.7-18.3,37.4-39.01,38.89-19.42,1.4-36.34-10.41-42.69-27.35-1.92-5.13-6.81-8.54-12.29-8.54h-11.02c-5.42,0-10.35,3.3-12.23,8.39-5.97,16.11-21.48,27.61-39.63,27.61-23.3,0-42.25-18.95-42.25-42.25,0-.59.02-1.17.04-1.75h104.75c5.3,0,9.96-3.57,11.27-8.7,4.66-18.26,21.24-31.8,40.93-31.8,24.37,0,43.99,20.74,42.13,45.5Z"/>
+    <path d="M495,.5h-10v36c0,19.58-15.92,35.5-35.5,35.5s-35.5-15.92-35.5-35.5V.5h-10v36c0,25.09,20.41,45.5,45.5,45.5,2.89,0,5.71-.28,8.44-.8l-46.53,54.3h13.17l59.67-69.63-.02-.02c6.71-7.93,10.77-18.17,10.77-29.35V.5Z"/>
+  </symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a href="index.html" class="logo" aria-label="Neary 홈"><svg viewBox="0 0 495 135.5"><use href="#neary-logo"/></svg></a>
+    <nav class="nav-links" data-spy>
+      <a href="#about">소개</a>
+      <a href="#mission">미션과 비전</a>
+      <a href="#service">주요 서비스</a>
+      <a href="#values">핵심 가치</a>
+      <a href="guide.html">이용 가이드</a>
+    </nav>
+    <a href="guide.html" class="btn btn-primary">시뮬레이션 시작하기</a>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-screen">
+      <div class="wrap hero-copy">
+        <span class="tag bubble reveal">관계 경험 시뮬레이션</span>
+        <h1 class="reveal d1">외로움에서<br>시작하는<strong>나에게 맞는 관계</strong></h1>
+        <p class="lead reveal d2">어떤 관계에서 편안한지, 아직 잘 모르겠다면 괜찮아요. Neary의 가상공간에서 사람들과 함께해 보며 나에게 맞는 제2공동체를 발견해&nbsp;보세요.</p>
+        <div class="hero-cta reveal d3">
+          <button type="button" class="btn btn-primary btn-download">Neary 다운로드
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="arrow" d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg>
+          </button>
+        </div>
+      </div>
+
+
+      <div class="stage reveal d1">
+        <span class="circle"></span>
+        <svg class="obj bubble3d" viewBox="0 0 120 108" aria-hidden="true">
+          <defs><linearGradient id="h-coral" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD3CF"/><stop offset="1" stop-color="#F58F88"/></linearGradient></defs>
+          <path d="M60 6C28 6 6 24 6 49c0 14 7 25 19 33l-5 21 25-13c5 1 10 2 15 2 32 0 54-18 54-43S92 6 60 6Z" fill="url(#h-coral)"/>
+          <g fill="#fff"><circle cx="37" cy="49" r="7"/><circle cx="60" cy="49" r="7"/><circle cx="83" cy="49" r="7"/></g>
+        </svg>
+        <svg class="obj calendar" viewBox="0 0 100 108" aria-hidden="true">
+          <defs><linearGradient id="h-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA63F"/><stop offset="1" stop-color="#F27400"/></linearGradient></defs>
+          <rect x="6" y="20" width="88" height="84" rx="16" fill="#C9D6F0"/><rect x="6" y="14" width="88" height="84" rx="16" fill="#fff"/>
+          <path d="M6 30c0-9 7-16 16-16h56c9 0 16 7 16 16v12H6Z" fill="url(#h-orange)"/>
+          <g fill="#F2F4F7" stroke="#B8C0CE" stroke-width="2"><rect x="25" y="5" width="9" height="20" rx="4.5"/><rect x="66" y="5" width="9" height="20" rx="4.5"/></g>
+          <path d="M32 69l13 12 24-25" fill="none" stroke="#0061F4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg class="obj heart" viewBox="0 0 100 92" aria-hidden="true">
+          <path d="M50 88C20 68 5 50 5 30 5 15 16 5 29 5c9 0 17 5 21 13C54 10 62 5 71 5c13 0 24 10 24 25 0 20-15 38-45 58Z" fill="url(#h-coral)"/>
+          <ellipse cx="26" cy="23" rx="10" ry="6" transform="rotate(-35 26 23)" fill="#fff" opacity=".65"/>
+        </svg>
+
+        <div class="group">
+          <img src="images/neary-together.webp" width="1774" height="887" alt="네 명의 Neary 캐릭터가 둘러앉아 함께 퍼즐을 맞추는 장면">
+          <span class="say s1 tag bubble">함께해도 괜찮을까?</span>
+          <span class="say s2 tag coral bubble">같이 해볼래요?</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 ABOUT ============ -->
+  <section id="about">
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="reveal">
+          <div class="eyebrow">About Neary</div>
+          <h2 class="about-title">외로움에서<br><em>관계가 시작돼요</em></h2>
+        </div>
+        <div class="about-body reveal d1">
+          <p class="def">Neary는 외로움을 매개로 자신에게 맞는 제2공동체를 발견하는 관계 경험 시뮬레이션&nbsp;서비스입니다.</p>
+          <p>사람들은 외로움을 느끼면서도 자신이 왜 외로운지, 어떤 관계에서 편안함을 느끼는지 명확히 알지 못하기도&nbsp;합니다.</p>
+          <p>Neary는 외로움을 단순히 해소해야 할 감정이 아닌, <em>자신에게 필요한 관계를 발견하는 출발점</em>으로&nbsp;바라봅니다.</p>
+        </div>
+      </div>
+      <div class="cast reveal">
+        <div class="cast-stage">
+          <img src="images/neary-hero-cast.webp" width="2060" height="763" alt="손을 흔들고, 팔짱을 끼고, 손을 내밀고, 두 손을 모은 네 명의 Neary 캐릭터">
+          <span class="cast-spot" tabindex="0" style="left:15.6%"><span class="tag bubble">먼저 다가가는 편</span></span>
+          <span class="cast-spot" tabindex="0" style="left:37.2%"><span class="tag bubble">천천히 친해지고 싶어요</span></span>
+          <span class="cast-spot" tabindex="0" style="left:62.1%"><span class="tag bubble">취미가 같으면 좋아요</span></span>
+          <span class="cast-spot" tabindex="0" style="left:84.6%"><span class="tag bubble">같이 밥은 좋아요</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 MISSION & VISION ============ -->
+  <section class="mv" id="mission">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">Mission &amp; Vision</div>
+        <h2 class="section-title">Neary가 추구하는 방향</h2>
+      </div>
+      <div class="mv-grid">
+        <article class="mv-card mission reveal">
+          <span class="label">Mission</span>
+          <h3>누구나 자신에게 맞는 관계를<br>부담 없이 탐색하고,<br>현실의 연결로 이어가도록</h3>
+          <p>Neary의 서비스를 통해 관계 탐색의 부담을 낮추고 자연스러운 만남과 지속적인 교류를&nbsp;촉진합니다.</p>
+        </article>
+        <article class="mv-card vision reveal d1">
+          <span class="label">Vision</span>
+          <h3>가상에서 시작된 연결이<br>현실의 지속적인 공동체로</h3>
+          <p>물리적 거리와 기존 인맥의 경계를 넘어, 외로움을 매개로 새로운 공동체를 형성하도록&nbsp;합니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 SERVICE ============ -->
+  <section id="service">
+    <div class="wrap">
+      <div class="svc-head reveal">
+        <div>
+          <div class="eyebrow">Neary Service</div>
+          <h2 class="section-title">함께하는 경험에서<br><span class="ink">시작되는 관계</span></h2>
+        </div>
+        <p class="lead">둘러보고, 이야기하고, 만나기까지.<br class="br-wide"> 내 속도에 맞춰 한 걸음씩 관계를 넓혀 갈 수&nbsp;있어요.</p>
+      </div>
+
+      <div class="svc-list">
+        <article class="svc reveal">
+          <div class="svc-img"><img src="images/neary-service-explore.webp" width="1040" height="693" alt="둥근 아치 아래 계단을 오르는 캐릭터와 소파에 앉아 쉬는 캐릭터"></div>
+          <div class="svc-body">
+            <span class="step">탐색</span>
+            <h3>다양한 관계의 방식을<br>탐색하다</h3>
+            <p>사람들과의 관계를 맺기 전, 가상공간을 돌아다니며 사람들이 어떤 방식으로 관계를 맺고 있는지 탐색할 수&nbsp;있습니다.</p>
+            <div class="chips"><span class="chip">광장</span><span class="chip">교차로</span><span class="chip c">관찰만 해도 OK</span></div>
+          </div>
+        </article>
+
+        <article class="svc reveal">
+          <div class="svc-img"><img src="images/neary-service-conversation.webp" width="1040" height="693" alt="세 캐릭터가 책이 놓인 테이블에 둘러앉아 이야기하는 장면"></div>
+          <div class="svc-body">
+            <span class="step">소통</span>
+            <h3>같은 주제로<br>소통하다</h3>
+            <p>관계를 시작하는 일은 막연하게 느껴지기도 합니다. 공동의 관심사를 선택하고, 자연스럽게 소통할 수&nbsp;있습니다.</p>
+            <div class="chips"><span class="chip">관계의 방</span><span class="chip c">관심사 기반</span></div>
+          </div>
+        </article>
+
+        <article class="svc reveal">
+          <div class="svc-img"><img src="images/neary-service-offline.webp" width="1040" height="693" alt="두 캐릭터가 벤치에 나란히 앉아 수첩을 보며 약속을 잡는 장면"></div>
+          <div class="svc-body">
+            <span class="step">확장</span>
+            <h3>현실로 관계를<br>확장하다</h3>
+            <p>가상공간에서 마음이 맞는 사람들과 실제 번개를 제안하고,<br class="br-wide"> 서로의 의사를 확인해 현실에서도 함께 활동할 수&nbsp;있습니다.</p>
+            <div class="chips"><span class="chip">작당모의</span><span class="chip">캘린더</span><span class="chip c">서로의 동의</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 VALUES ============ -->
+  <section class="values" id="values">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">Neary Values</div>
+        <h2 class="section-title">Neary가 중요하게<br><span class="ink">여기는 가치</span></h2>
+      </div>
+      <div class="values-grid">
+        <article class="value reveal">
+          <div class="art"><img src="images/icon-value-self.png" width="560" height="560" alt="하트가 비치는 파란 손거울"></div>
+          <div class="txt"><h3>자기 이해</h3><div class="en">Self-understanding</div><p>자신의 외로움과 관계에 대한 욕구를&nbsp;이해합니다.</p></div>
+        </article>
+        <article class="value reveal d1">
+          <div class="art"><img src="images/icon-value-serendipity.png" width="560" height="560" alt="서로를 향해 날아와 만나는 파란색과 분홍색 종이비행기"></div>
+          <div class="txt"><h3>우연성</h3><div class="en">Serendipity</div><p>예상하지 못한 만남의 가능성을&nbsp;존중합니다.</p></div>
+        </article>
+        <article class="value reveal d2">
+          <div class="art"><img src="images/icon-value-connection.png" width="560" height="560" alt="새싹이 돋은 채 서로 맞물린 두 개의 고리"></div>
+          <div class="txt"><h3>지속가능한 연결</h3><div class="en">Lasting connection</div><p>일시적인 교류를 넘어 일상에서 지속되는 관계를&nbsp;지향합니다.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section>
+    <div class="wrap">
+      <div class="cta-box reveal">
+        <div>
+          <h2>나에게 맞는 연결 방식,<br>Neary에서 찾아보세요</h2>
+          <p>광장부터 작당모의까지, 시뮬레이션 이용 방법을 먼저 살펴볼 수&nbsp;있어요.</p>
+          <a href="guide.html" class="btn btn-primary">이용 가이드 보기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="cta-chars" aria-hidden="true">
+          <img src="images/pose-open.webp" alt=""><img src="images/pose-wave.webp" alt=""><img src="images/pose-shy.webp" alt="">
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <a href="index.html" class="logo" aria-label="Neary"><svg viewBox="0 0 495 135.5"><use href="#neary-logo"/></svg></a>
+        <p>외로움을 매개로 나에게 맞는 제2공동체를 발견하는<br>관계 경험&nbsp;시뮬레이션</p>
+      </div>
+      <nav class="footer-links">
+        <a href="#about">소개</a><a href="#service">서비스</a><a href="guide.html">이용 가이드</a><a href="guide.html#rules">모두를 위한 약속</a>
+      </nav>
+    </div>
+    <div class="footer-bottom"><span>© 2036 Neary. All rights reserved.</span><span>KKW's UX Project · @archive_kkw</span></div>
+  </div>
+</footer>
+
+<script src="nav.js"></script>
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
