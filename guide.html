@@ -438,20 +438,44 @@
       if (on && scrollCard && innerWidth <= 960) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   }
+  // Auto tour: whole map → plaza → crossroad → rooms → plot, 2s each, ending on the plot step.
+  // It starts when the map is on screen and hands over to the user at their first click or Esc.
+  const steps = [null, 'plaza', 'cross', 'room', 'plot'];
+  let timer = null, touring = false, toured = false;
+  function play(i) {
+    select(steps[i]);
+    if (i < steps.length - 1) timer = setTimeout(play, 2000, i + 1);
+    else { touring = false; toured = true; }
+  }
+  function stopTour() {
+    clearTimeout(timer);
+    // a click during the tour always selects that place, even if the tour is showing it right now
+    if (touring) current = null;
+    touring = false; toured = true;
+  }
+  new IntersectionObserver(([e]) => {
+    if (toured) return;
+    if (e.intersectionRatio >= .5 && !touring) { touring = true; play(0); }
+    // left before it finished: start over next time
+    else if (!e.isIntersecting && touring) { clearTimeout(timer); touring = false; select(null); }
+  }, { threshold: [0, .5] }).observe(document.querySelector('.map-stage'));
+
   // clicking the selected place again returns to the initial state
   const toggle = id => select(id === current ? null : id);
   document.querySelectorAll('.hit').forEach(z => z.addEventListener('click', () => {
+    stopTour();
     toggle(z.dataset.zone);
     if (current) select(current, true);
   }));
   cards.forEach(c => c.addEventListener('click', () => {
+    stopTour();
     toggle(c.dataset.zone);
     // on narrow screens the map sits above the cards, so bring it into view
     if (current && innerWidth <= 960) mapBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }));
   // so does clicking anywhere else, or pressing Esc
-  document.addEventListener('click', e => { if (current && !e.target.closest('.zcard, .hit')) select(null); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && current) select(null); });
+  document.addEventListener('click', e => { if (!touring && current && !e.target.closest('.zcard, .hit')) select(null); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && (current || touring)) { stopTour(); select(null); } });
 </script>
 </body>
 </html>
