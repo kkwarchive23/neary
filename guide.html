@@ -121,6 +121,11 @@
   .rule .ic { width: 160px; height: 160px; object-fit: contain; transition: translate .25s ease, scale .25s ease; }
   .rule:hover .ic { translate: 0 -8px; scale: 1.08; }
   .rule h3 { font-size: 21px; font-weight: 700; margin-top: 22px; }
+  .rule.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 24px; text-align: left; padding: 28px 56px 28px 64px; }
+  .rule.wide .ic { grid-column: 2; grid-row: 1; width: 100%; height: auto; max-width: 480px; justify-self: center; }
+  .rule.wide .rule-copy { grid-column: 1; grid-row: 1; }
+  .rule.wide h3 { margin-top: 0; font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; }
+  .rule.wide p { margin-top: 14px; font-size: 15px; color: var(--ink-2); line-height: 1.75; }
   .rule p { font-size: clamp(13px, 1.28vw, 15px); color: var(--ink-2); margin-top: 12px; line-height: 1.75; }
 
   .warn { margin-top: 24px; background: var(--ink); color: #fff; border-radius: var(--radius-lg); padding: clamp(32px, 4.5vw, 56px); display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; }
@@ -174,6 +179,11 @@
     .zcard:not(.plot) { grid-template-columns: 1fr; align-content: start; gap: 10px; }
     .zcard.plot { grid-column: 1 / -1; margin-top: 0; }
     .rules-grid { grid-template-columns: 1fr; }
+    .rule.wide { grid-template-columns: 1fr; text-align: center; gap: 0; padding: 28px 14px 32px; }
+    .rule.wide .ic, .rule.wide .rule-copy { grid-column: 1; }
+    .rule.wide .ic { grid-row: 1; }
+    .rule.wide .rule-copy { grid-row: 2; }
+    .rule.wide h3 { margin-top: 12px; }
   }
   @media (max-width: 560px) {
     .guide-tabs a { font-size: 14px; }
@@ -357,6 +367,13 @@
         <h2 class="section-title">모두를 위한 약속</h2>
       </div>
       <div class="rules-grid">
+        <article class="rule wide reveal">
+          <div class="rule-copy">
+            <h3>신뢰를 바탕으로<br>실제 만남을 약속해요</h3>
+            <p>가상공간에서 익명으로 만난 상대를 현실에서 만나는 일이 불안하게 느껴질 수 있어요.<br class="br-wide"> Neary에서는 작당모의(실제 만남 약속)를 시작할 때, 회원가입 시 입력한 개인정보를<br class="br-wide"> 참여자 모두의 동의하에 서로 공유해요. 한 명이라도 동의하지 않으면 작당모의는 시작되지 않아요.</p>
+          </div>
+          <img class="ic" src="images/illust-consent.png" width="1672" height="941" alt="말풍선 속 잠긴 개인정보 카드와 공유 동의 스위치를 보며 이야기하는 네 명의 친구들">
+        </article>
         <article class="rule reveal">
           <img class="ic" src="images/icon-rule-privacy.png" width="560" height="560" alt="하트 모양 열쇠 구멍이 있는 자물쇠">
           <h3>다른 사람의 개인정보를<br>존중해 주세요</h3>
